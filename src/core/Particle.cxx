@@ -45,11 +45,8 @@ Parton* Parton::Random(TRandom3* rng) {
   double py = pT * std::sin(phi);
   double pz = 0.0;  // no longitudinal momentum
 
-  // Baryon number: ±1/3 randomly
-  double baryonNumber = (rng->Rndm() < 0.5) ? +1.0 / 3.0 : -1.0 / 3.0;
-
   // Create the parton
-  Parton* p = new Parton(x, y, z, px, py, pz, baryonNumber);
+  Parton* p = new Parton(x, y, z, px, py, pz, 0.0);
   // Sample PID based on predefined weighted distribution
   const auto& pid_weights = PhysicsConstants::GetPartonPIDWeights();
   double total_weight = 0;
@@ -58,6 +55,8 @@ Parton* Parton::Random(TRandom3* rng) {
   for (const auto& pw : pid_weights) {
     if (r1 < pw.second) {
       p->SetPID(pw.first);
+      if (pw.first > 0) p->SetBaryonNumber(+1.0/3.0);// Set baryon number according to the PID result
+      if (pw.first < 0) p->SetBaryonNumber(-1.0/3.0);
       break;
     }
     r1 -= pw.second;
@@ -94,10 +93,9 @@ Parton* Parton::RandomFromHists(const char* filename, TRandom3* rng) {
   double pz = hPz->GetRandom();
   double px, py;
   hPxPy->GetRandom2(px, py);
-  // Assign baryon number randomly
-  double baryonNumber = rng->Rndm() < 0.5 ? +1.0 / 3.0 : -1.0 / 3.0;
+ 
   // Create the parton
-  Parton* p = new Parton(x, y, z, px, py, pz, baryonNumber);
+  Parton* p = new Parton(x, y, z, px, py, pz, 0.0);
   // Sample PID based on predefined weighted distribution
   const auto& pid_weights = PhysicsConstants::GetPartonPIDWeights();
   double total_weight = 0;
@@ -106,6 +104,8 @@ Parton* Parton::RandomFromHists(const char* filename, TRandom3* rng) {
   for (const auto& pw : pid_weights) {
     if (r1 < pw.second) {
       p->SetPID(pw.first);
+      if (pw.first > 0) p->SetBaryonNumber(+1.0/3.0);// Set baryon number according to the PID result
+      if (pw.first < 0) p->SetBaryonNumber(-1.0/3.0);
       break;
     }
     r1 -= pw.second;
